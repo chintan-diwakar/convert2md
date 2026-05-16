@@ -11,6 +11,9 @@ describe("absolutize", () => {
   it("returns input unchanged when unparseable", () => {
     expect(absolutize("", "")).toBe("");
   });
+  it("returns input unchanged when URL is unparseable", () => {
+    expect(absolutize("not a valid url", "")).toBe("not a valid url");
+  });
 });
 
 describe("bestFromSrcset", () => {
@@ -23,5 +26,8 @@ describe("bestFromSrcset", () => {
   });
   it("returns empty string for empty input", () => {
     expect(bestFromSrcset("")).toBe("");
+  });
+  it("returns the bare URL when a candidate has no descriptor", () => {
+    expect(bestFromSrcset("a.jpg")).toBe("a.jpg");
   });
 });
