@@ -53,6 +53,21 @@
       });
   }
 
+  // keep in sync with lib/shadow.js
+  function flattenShadowRoots(root) {
+    const elements = root.querySelectorAll("*");
+    elements.forEach((el) => {
+      const sr = el.shadowRoot; // null for closed or no shadow root
+      if (!sr) return;
+      flattenShadowRoots(sr); // handle nested components first
+      const holder = (root.ownerDocument || document).createElement("div");
+      holder.setAttribute("data-shadow-content", "");
+      Array.from(sr.childNodes).forEach((n) => holder.appendChild(n.cloneNode(true)));
+      el.appendChild(holder);
+    });
+    return root;
+  }
+
   function buildPayload(mode) {
     const headHtml = document.head ? document.head.innerHTML : "";
     let contentHtml = "";
@@ -63,18 +78,25 @@
       if (sel && sel.rangeCount && !sel.isCollapsed) {
         const div = document.createElement("div");
         div.appendChild(sel.getRangeAt(0).cloneContents());
+        flattenShadowRoots(div);
         contentHtml = div.innerHTML;
       } else {
         warnings.push("No text selected; captured full page instead.");
-        contentHtml = document.body.innerHTML;
+        const bodyClone = document.body.cloneNode(true);
+        flattenShadowRoots(bodyClone);
+        contentHtml = bodyClone.innerHTML;
       }
     } else if (mode === "full") {
-      contentHtml = document.body.innerHTML;
+      const bodyClone = document.body.cloneNode(true);
+      flattenShadowRoots(bodyClone);
+      contentHtml = bodyClone.innerHTML;
     } else {
       // article or smart: try Readability on a clone
       let article = null;
       try {
-        article = new Readability(document.cloneNode(true)).parse();
+        const docClone = document.cloneNode(true);
+        flattenShadowRoots(docClone.body);
+        article = new Readability(docClone).parse();
       } catch (e) {
         warnings.push("Readability failed: " + e.message);
       }
@@ -86,7 +108,9 @@
         contentHtml = article ? article.content : document.body.innerHTML;
       } else {
         warnings.push("Article extraction thin; fell back to full page.");
-        contentHtml = document.body.innerHTML;
+        const bodyClone = document.body.cloneNode(true);
+        flattenShadowRoots(bodyClone);
+        contentHtml = bodyClone.innerHTML;
       }
     }
 

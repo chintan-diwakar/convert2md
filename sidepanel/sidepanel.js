@@ -63,37 +63,47 @@ async function doConvert(modeOverride) {
     return;
   }
   try {
-    $("preview").value = buildMarkdown(result);
+    const md = buildMarkdown(result);
+    $("preview").value = md;
     updateEstimate();
-    const w = (result.warnings || []).join(" ");
+    const warnings = result.warnings || [];
+    if (md.length > 200000) {
+      const approxTokens = Math.ceil(md.length / 4);
+      warnings.push(
+        `Large capture (~${approxTokens} tokens) — may exceed model context.`
+      );
+    }
+    const w = warnings.join(" ");
     $("meta").textContent = state.meta
       ? `${state.meta.title} — ${state.meta.url}`
       : "";
-    setStatus(w || "Done.", Boolean(result.warnings && result.warnings.length));
+    setStatus(w || "Done.", Boolean(warnings.length));
   } catch (e) {
     setStatus("Conversion error: " + e.message);
   }
 }
 
 function safeFilename() {
-  const t = (state.meta && state.meta.title) || "capture";
+  const t = (state.meta && state.meta.title) || "";
   const slug = t.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
   if (slug) return slug + ".md";
   const d = new Date();
   const pad = (x) => String(x).padStart(2, "0");
-  return `capture-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(
-    d.getDate()
-  )}-${pad(d.getHours())}${pad(d.getMinutes())}.md`;
+  const ts = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  let hostname = "capture";
+  try {
+    const u = new URL((state.meta && state.meta.url) || "");
+    if (u.hostname) hostname = u.hostname;
+  } catch {}
+  return `${hostname}-${ts}.md`;
 }
 
 function downloadText(text, filename) {
   const blob = new Blob([text], { type: "text/markdown" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  chrome.downloads.download({ url, filename, saveAs: true }, () => {
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
 }
 
 async function init() {

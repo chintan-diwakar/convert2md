@@ -3,7 +3,7 @@
   "name": "convert2md",
   "version": "0.1.0",
   "description": "Convert any website's rendered content into a CLAUDE.md file for Claude context.",
-  "permissions": ["activeTab", "scripting", "storage", "contextMenus", "sidePanel"],
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus", "downloads", "sidePanel"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_title": "convert2md" },
