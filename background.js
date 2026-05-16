@@ -14,6 +14,9 @@ chrome.action.onClicked.addListener(async (tab) => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === "convert-selection") {
+    await chrome.storage.session.set({
+      pendingConvert: { mode: "region", ts: Date.now() },
+    });
     await chrome.sidePanel.open({ tabId: tab.id });
     chrome.runtime.sendMessage({ type: "REQUEST_CONVERT", mode: "region" });
   }
