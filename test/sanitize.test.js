@@ -30,4 +30,13 @@ describe("sanitize", () => {
     sanitize(doc.body);
     expect(doc.body.querySelectorAll("img").length).toBe(1);
   });
+  it("removes comments nested inside child elements", () => {
+    const doc = new DOMParser().parseFromString(
+      `<div><section><p>text<!-- deep comment --></p></section></div>`,
+      "text/html"
+    );
+    sanitize(doc.body);
+    expect(doc.body.innerHTML).not.toContain("<!--");
+    expect(doc.body.textContent).toContain("text");
+  });
 });

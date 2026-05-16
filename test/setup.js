@@ -12,7 +12,13 @@ WindowErrorUtility.dispatchError = function (elementOrWindow, error) {
       elementOrWindow[PropertySymbol.ownerDocument]?.[
         PropertySymbol.defaultView
       ];
-    if (!view) return; // detached document — swallow silently
+    if (!view) {
+      console.warn(
+        "[test] WindowErrorUtility.dispatchError: detached document, error swallowed:",
+        (error && error.message) || error
+      );
+      return;
+    }
   }
   _orig(elementOrWindow, error);
 };
