@@ -43,3 +43,42 @@ describe("htmlToMarkdown", () => {
     expect(md).toContain("![pic](https://x.com/p.png)");
   });
 });
+
+describe("htmlToMarkdown edge cases", () => {
+  it("widens the fence when code contains triple backticks", () => {
+    const md = htmlToMarkdown(
+      "<pre><code class=\"language-md\">a\n```\nb\n```\nc</code></pre>",
+      ""
+    );
+    expect(md).toMatch(/````md\n/);
+    expect(md).toContain("```\nb\n```");
+    expect(md.trimEnd().endsWith("````")).toBe(true);
+  });
+
+  it("preserves multiple blank lines inside code blocks", () => {
+    const md = htmlToMarkdown(
+      "<pre><code>x = 1\n\n\ny = 2</code></pre>",
+      ""
+    );
+    expect(md).toContain("x = 1\n\n\ny = 2");
+  });
+
+  it("collapses 3+ blank lines in prose", () => {
+    const md = htmlToMarkdown("<p>a</p><p>b</p>", "");
+    expect(md).not.toMatch(/\n{3,}/);
+  });
+
+  it("indents nested list items under their parent", () => {
+    const md = htmlToMarkdown(
+      "<ul><li>parent<ul><li>child</li></ul></li></ul>",
+      ""
+    );
+    expect(md).toMatch(/- parent\n {2}- child/);
+  });
+
+  it("numbers ordered lists honoring start", () => {
+    const md = htmlToMarkdown("<ol start=\"3\"><li>three</li><li>four</li></ol>", "");
+    expect(md).toContain("3. three");
+    expect(md).toContain("4. four");
+  });
+});
