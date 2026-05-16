@@ -25,4 +25,9 @@ describe("buildHeader", () => {
     expect(h).not.toContain("**Author:**");
     expect(h).not.toContain("**Published:**");
   });
+  it("collapses newlines in field values to keep the blockquote intact", () => {
+    const h = buildHeader({ title: "T", description: "line one\nline two" });
+    expect(h).toContain("> - **Description:** line one line two");
+    expect(h).not.toMatch(/\n(?!>|#|-|$).*line two/);
+  });
 });
