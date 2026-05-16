@@ -34,4 +34,44 @@ describe("extractMetadata", () => {
     expect(m.author).toBe("Lee");
     expect(m.publishedDate).toBe("2026-03-03");
   });
+
+  it("extracts from @graph-nested JSON-LD", () => {
+    const doc = new DOMParser().parseFromString(
+      `<html><head><title>T</title>
+        <script type="application/ld+json">
+        {"@context":"https://schema.org","@graph":[
+          {"@type":"WebSite"},
+          {"@type":"Article","headline":"Graph Head","author":{"name":"Lee"},"datePublished":"2026-04-04"}
+        ]}
+        </script></head><body></body></html>`,
+      "text/html"
+    );
+    const m = extractMetadata(doc, "");
+    expect(m.title).toBe("Graph Head");
+    expect(m.author).toBe("Lee");
+    expect(m.publishedDate).toBe("2026-04-04");
+  });
+
+  it("handles array-valued JSON-LD author", () => {
+    const doc = new DOMParser().parseFromString(
+      `<html><head>
+        <script type="application/ld+json">
+        {"@type":"Article","headline":"Multi","author":[{"name":"Alice"},{"name":"Bob"}]}
+        </script></head><body></body></html>`,
+      "text/html"
+    );
+    const m = extractMetadata(doc, "");
+    expect(m.author).toBe("Alice");
+  });
+
+  it("survives malformed JSON-LD without throwing", () => {
+    const doc = new DOMParser().parseFromString(
+      `<html><head><title>Safe</title>
+        <script type="application/ld+json">{ not valid json </script>
+        </head><body></body></html>`,
+      "text/html"
+    );
+    const m = extractMetadata(doc, "");
+    expect(m.title).toBe("Safe");
+  });
 });
