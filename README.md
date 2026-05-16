@@ -5,7 +5,9 @@ so it can be passed to Claude as context.
 
 ## Status
 
-🚧 Early design / scaffolding. The design spec is being finalized.
+✅ v0.1 implemented. Load unpacked from the repo root (`chrome://extensions` →
+Developer mode → Load unpacked). Run `npm install && npm run vendor` once before
+loading so `vendor/` is populated. See `docs/MANUAL-TESTS.md` for the QA matrix.
 
 ## Planned features
 
