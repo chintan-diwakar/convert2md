@@ -102,6 +102,9 @@ function downloadText(text, filename) {
   const blob = new Blob([text], { type: "text/markdown" });
   const url = URL.createObjectURL(blob);
   chrome.downloads.download({ url, filename, saveAs: true }, () => {
+    if (chrome.runtime.lastError) {
+      setStatus("Download failed: " + chrome.runtime.lastError.message);
+    }
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   });
 }

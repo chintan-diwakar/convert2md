@@ -54,18 +54,26 @@
   }
 
   // keep in sync with lib/shadow.js
-  function flattenShadowRoots(root) {
-    const elements = root.querySelectorAll("*");
-    elements.forEach((el) => {
-      const sr = el.shadowRoot; // null for closed or no shadow root
-      if (!sr) return;
-      flattenShadowRoots(sr); // handle nested components first
-      const holder = (root.ownerDocument || document).createElement("div");
+  function cloneWithShadow(node) {
+    const doc = node.ownerDocument || document;
+    // text (3) and comment (8): leaf clone
+    if (node.nodeType === 3 || node.nodeType === 8) return node.cloneNode(false);
+    // non-element (e.g. fragment): shallow + recurse children
+    if (node.nodeType !== 1) {
+      const frag = node.cloneNode(false);
+      Array.from(node.childNodes).forEach((c) => frag.appendChild(cloneWithShadow(c)));
+      return frag;
+    }
+    const clone = node.cloneNode(false); // element: attributes only
+    const sr = node.shadowRoot; // non-null only for OPEN shadow roots
+    if (sr) {
+      const holder = doc.createElement("div");
       holder.setAttribute("data-shadow-content", "");
-      Array.from(sr.childNodes).forEach((n) => holder.appendChild(n.cloneNode(true)));
-      el.appendChild(holder);
-    });
-    return root;
+      Array.from(sr.childNodes).forEach((c) => holder.appendChild(cloneWithShadow(c)));
+      clone.appendChild(holder);
+    }
+    Array.from(node.childNodes).forEach((c) => clone.appendChild(cloneWithShadow(c)));
+    return clone;
   }
 
   function buildPayload(mode) {
@@ -78,24 +86,19 @@
       if (sel && sel.rangeCount && !sel.isCollapsed) {
         const div = document.createElement("div");
         div.appendChild(sel.getRangeAt(0).cloneContents());
-        flattenShadowRoots(div);
         contentHtml = div.innerHTML;
       } else {
         warnings.push("No text selected; captured full page instead.");
-        const bodyClone = document.body.cloneNode(true);
-        flattenShadowRoots(bodyClone);
-        contentHtml = bodyClone.innerHTML;
+        contentHtml = cloneWithShadow(document.body).innerHTML;
       }
     } else if (mode === "full") {
-      const bodyClone = document.body.cloneNode(true);
-      flattenShadowRoots(bodyClone);
-      contentHtml = bodyClone.innerHTML;
+      contentHtml = cloneWithShadow(document.body).innerHTML;
     } else {
-      // article or smart: try Readability on a clone
+      // article or smart: try Readability on a shadow-expanded clone
       let article = null;
       try {
         const docClone = document.cloneNode(true);
-        flattenShadowRoots(docClone.body);
+        docClone.body.innerHTML = cloneWithShadow(document.body).innerHTML;
         article = new Readability(docClone).parse();
       } catch (e) {
         warnings.push("Readability failed: " + e.message);
@@ -105,12 +108,10 @@
         contentHtml = article.content;
       } else if (mode === "article") {
         warnings.push("Article extraction was thin; returned best-effort content.");
-        contentHtml = article ? article.content : document.body.innerHTML;
+        contentHtml = article ? article.content : cloneWithShadow(document.body).innerHTML;
       } else {
         warnings.push("Article extraction thin; fell back to full page.");
-        const bodyClone = document.body.cloneNode(true);
-        flattenShadowRoots(bodyClone);
-        contentHtml = bodyClone.innerHTML;
+        contentHtml = cloneWithShadow(document.body).innerHTML;
       }
     }
 
