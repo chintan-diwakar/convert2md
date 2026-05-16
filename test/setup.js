@@ -10,7 +10,9 @@ globalThis.chrome = {
   storage: {
     local: {
       async get(key) {
-        if (typeof key === "string") return { [key]: memory[key] };
+        if (typeof key === "string") {
+          return key in memory ? { [key]: memory[key] } : {};
+        }
         return { ...memory };
       },
       async set(obj) {
