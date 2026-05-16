@@ -1,5 +1,21 @@
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
+import WindowErrorUtility from "happy-dom/lib/window/WindowErrorUtility.js";
+import * as PropertySymbol from "happy-dom/lib/PropertySymbol.js";
+
+// Patch happy-dom's WindowErrorUtility.dispatchError to guard against documents
+// created by DOMParser which have a null defaultView (happy-dom bug).
+const _orig = WindowErrorUtility.dispatchError.bind(WindowErrorUtility);
+WindowErrorUtility.dispatchError = function (elementOrWindow, error) {
+  if (!elementOrWindow.console) {
+    const view =
+      elementOrWindow[PropertySymbol.ownerDocument]?.[
+        PropertySymbol.defaultView
+      ];
+    if (!view) return; // detached document — swallow silently
+  }
+  _orig(elementOrWindow, error);
+};
 
 globalThis.TurndownService = TurndownService;
 globalThis.turndownPluginGfm = { gfm };
