@@ -82,3 +82,55 @@ describe("htmlToMarkdown edge cases", () => {
     expect(md).toContain("4. four");
   });
 });
+
+describe("table cleanup and escaping", () => {
+  it("converts a simple table to a GFM pipe table", () => {
+    const md = htmlToMarkdown(
+      `<table><tr><th>Code</th><th>Desc</th></tr>` +
+        `<tr><td>401</td><td>Auth failed</td></tr></table>`,
+      ""
+    );
+    expect(md).toContain("| Code | Desc |");
+    expect(md).toContain("| --- | --- |");
+    expect(md).toContain("| 401 | Auth failed |");
+    expect(md).not.toContain("<td");
+    expect(md).not.toContain("<table");
+  });
+
+  it("flattens a complex table (lists/paragraphs in cells) with no raw HTML", () => {
+    const md = htmlToMarkdown(
+      `<table><tbody><tr>` +
+        `<td><p>from</p></td><td><p>Mandatory</p></td>` +
+        `<td><ul><li>a</li><li>b</li></ul></td>` +
+        `</tr></tbody></table>`,
+      ""
+    );
+    expect(md).not.toContain("<ul");
+    expect(md).not.toContain("<td");
+    expect(md).not.toContain("<p>");
+    expect(md).not.toContain("data-sheets-value");
+    expect(md).toContain("from");
+    expect(md).toContain("Mandatory");
+    expect(md).toContain("a ; b");
+    expect(md).toMatch(/\|.*from.*\|.*Mandatory.*\|/);
+  });
+
+  it("escapes pipe characters inside cells", () => {
+    const md = htmlToMarkdown(
+      `<table><tr><td>a|b</td><td>c</td></tr></table>`,
+      ""
+    );
+    expect(md).toContain("a\\|b");
+  });
+
+  it("does not backslash-escape identifiers or code punctuation", () => {
+    const md = htmlToMarkdown(
+      `<p>Use call_sid then run curl -X POST now</p>`,
+      ""
+    );
+    expect(md).toContain("call_sid");
+    expect(md).toContain("curl -X POST");
+    expect(md).not.toContain("call\\_sid");
+    expect(md).not.toContain("\\-X");
+  });
+});
