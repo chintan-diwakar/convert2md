@@ -2,13 +2,25 @@
   if (window.__c2mInjected) return;
   window.__c2mInjected = true;
 
+  // Condition-based readiness wait with a HARD timeout cap on every branch.
+  // Resolves when the document is "complete" and mutations have settled, OR
+  // when the timeout budget is exhausted (best-effort; never hangs even if the
+  // page's load event never fires).
+  // keep in sync with lib/ready.js
   function waitForReady(timeoutMs = 8000) {
     return new Promise((resolve) => {
       const start = Date.now();
+      let obs = null;
       (function check() {
+        // Hard cap: honored whether or not the page ever reaches "complete".
+        if (Date.now() - start > timeoutMs) {
+          if (obs) obs.disconnect();
+          resolve();
+          return;
+        }
         if (document.readyState === "complete") {
           let last = Date.now();
-          const obs = new MutationObserver(() => (last = Date.now()));
+          obs = new MutationObserver(() => (last = Date.now()));
           obs.observe(document.documentElement, {
             subtree: true,
             childList: true,
