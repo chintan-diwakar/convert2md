@@ -2,11 +2,20 @@
   "manifest_version": 3,
   "name": "convert2md",
   "version": "0.1.0",
-  "description": "Convert any website's rendered content into a CLAUDE.md file for Claude context.",
+  "description": "Convert any website's rendered content into a clean CLAUDE.md file for LLM context.",
+  "author": "chintan-diwakar",
+  "homepage_url": "https://github.com/chintan-diwakar/convert2md",
   "permissions": ["activeTab", "scripting", "storage", "contextMenus", "downloads", "sidePanel"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_title": "convert2md" },
+  "action": {
+    "default_title": "convert2md — capture page as CLAUDE.md",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
   "side_panel": { "default_path": "sidepanel/sidepanel.html" },
   "icons": {
     "16": "icons/icon-16.png",

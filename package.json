@@ -2,11 +2,38 @@
   "name": "convert2md",
   "version": "0.1.0",
   "private": true,
+  "description": "Chrome extension that converts any rendered web page into a clean CLAUDE.md file for use as LLM context.",
   "type": "module",
+  "license": "MIT",
+  "author": "chintan-diwakar (https://github.com/chintan-diwakar)",
+  "homepage": "https://github.com/chintan-diwakar/convert2md#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chintan-diwakar/convert2md.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chintan-diwakar/convert2md/issues"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "markdown",
+    "html-to-markdown",
+    "readability",
+    "turndown",
+    "llm-context",
+    "claude",
+    "web-scraping",
+    "side-panel"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "vendor": "node scripts/vendor.js"
+    "vendor": "node scripts/vendor.js",
+    "icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
     "@mozilla/readability": "^0.5.0",
