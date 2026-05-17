@@ -61,21 +61,6 @@
     window.scrollTo(0, 0);
   }
 
-  function autoExpand() {
-    document
-      .querySelectorAll("details:not([open])")
-      .forEach((d) => (d.open = true));
-    document
-      .querySelectorAll(
-        '[aria-expanded="false"], button.show-more, button.read-more'
-      )
-      .forEach((b) => {
-        try {
-          b.click();
-        } catch {}
-      });
-  }
-
   // keep in sync with lib/shadow.js
   function cloneWithShadow(node) {
     const doc = node.ownerDocument || document;
@@ -225,11 +210,6 @@
         if (msg.options && msg.options.autoScroll) {
           stage = "autoScroll";
           await autoScroll();
-        }
-        if (msg.options && msg.options.autoExpand) {
-          stage = "autoExpand";
-          autoExpand();
-          await waitForReady(3000);
         }
         stage = "buildPayload";
         const payload = buildPayload(msg.mode);

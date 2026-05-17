@@ -15,9 +15,8 @@ describe("store", () => {
     expect(await getSettings()).toEqual({
       mode: "smart",
       autoScroll: false,
-      autoExpand: false,
     });
-    await saveSettings({ mode: "full", autoScroll: true, autoExpand: false });
+    await saveSettings({ mode: "full", autoScroll: true });
     expect((await getSettings()).mode).toBe("full");
   });
 
