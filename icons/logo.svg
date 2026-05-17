@@ -1,0 +1,14 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="convert2md logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#4338CA"/>
+    </linearGradient>
+  </defs>
+  <rect x="30.7" y="30.7" width="450.6" height="450.6" rx="112.6" fill="url(#g)"/>
+  <g fill="#FFFFFF">
+    <rect x="220.2" y="122.9" width="71.7" height="174.1" rx="20.5"/>
+    <polygon points="153.6,256 358.4,256 256,419.8"/>
+    <rect x="133.1" y="419.8" width="245.8" height="46.1" rx="23"/>
+  </g>
+</svg>

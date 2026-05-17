@@ -48,14 +48,13 @@ async function doConvert(modeOverride) {
   const settings = {
     mode: modeOverride || $("mode").value,
     autoScroll: $("autoScroll").checked,
-    autoExpand: $("autoExpand").checked,
   };
   await saveSettings(settings);
 
   const result = await chrome.runtime.sendMessage({
     type: "EXTRACT",
     mode: settings.mode,
-    options: { autoScroll: settings.autoScroll, autoExpand: settings.autoExpand },
+    options: { autoScroll: settings.autoScroll },
   });
 
   if (!result || !result.ok) {
@@ -113,7 +112,6 @@ async function init() {
   const s = await getSettings();
   $("mode").value = s.mode;
   $("autoScroll").checked = s.autoScroll;
-  $("autoExpand").checked = s.autoExpand;
   await refreshAppendCount();
 
   $("convert").addEventListener("click", () => doConvert());

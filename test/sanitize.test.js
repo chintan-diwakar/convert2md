@@ -39,4 +39,35 @@ describe("sanitize", () => {
     expect(doc.body.innerHTML).not.toContain("<!--");
     expect(doc.body.textContent).toContain("text");
   });
+
+  it("strips noise attributes and drops colgroup/col", () => {
+    const doc = new DOMParser().parseFromString(
+      `<table dir="ltr"><colgroup><col width="100"></colgroup><tbody>` +
+        `<tr><td data-sheets-value="{&quot;1&quot;:3}" aria-level="1" style="x">401</td></tr>` +
+        `</tbody></table>`,
+      "text/html"
+    );
+    sanitize(doc.body);
+    const html = doc.body.innerHTML;
+    expect(html).not.toContain("data-sheets-value");
+    expect(html).not.toContain("aria-level");
+    expect(html).not.toContain("colgroup");
+    expect(html).not.toContain("<col");
+    expect(html).not.toContain("dir=");
+    expect(html).not.toContain("style=");
+    expect(doc.body.textContent).toContain("401");
+  });
+
+  it("keeps class (needed for code language) and structural attrs", () => {
+    const doc = new DOMParser().parseFromString(
+      `<pre><code class="language-js">x</code></pre>` +
+        `<td colspan="2"><a href="/p">L</a></td>`,
+      "text/html"
+    );
+    sanitize(doc.body);
+    const html = doc.body.innerHTML;
+    expect(html).toContain('class="language-js"');
+    expect(html).toContain('colspan="2"');
+    expect(html).toContain('href="/p"');
+  });
 });
